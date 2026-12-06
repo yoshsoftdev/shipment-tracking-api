@@ -1,7 +1,9 @@
 # Shipment Tracking API
 
 Take-home test backend: API pelacakan shipment (Bagian A), code review (`REVIEW.md`), laporan MIS (`mis/MIS.md`),
-dan keputusan desain (`DECISIONS.md`). Teks soal asli ada di `SOAL.md`.
+dan keputusan desain (`DECISIONS.md`).
+
+**Video walkthrough:** https://drive.google.com/file/d/1439DkyEb8aI58z55fgsiYxc7PR7PZG-V/view?usp=sharing
 
 **Stack:** Go 1.25, Fiber v2, PostgreSQL 16 (pgx v5).
 
