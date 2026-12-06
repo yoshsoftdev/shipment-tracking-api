@@ -27,11 +27,6 @@ func (s Status) Valid() bool {
 	return false
 }
 
-// Active statuses count toward a driver's capacity (rule 5).
-func (s Status) Active() bool {
-	return s == StatusCreated || s == StatusPickedUp || s == StatusInTransit
-}
-
 // next is the only allowed move for each status on the normal flow (rule 2).
 var next = map[Status]Status{
 	StatusCreated:   StatusPickedUp,
@@ -85,7 +80,7 @@ type Shipment struct {
 
 // HistoryEntry is one status change (rule 7). FromStatus is nil for the entry written on creation.
 type HistoryEntry struct {
-	FromStatus *Status  `json:"from_status"`
+	FromStatus *Status   `json:"from_status"`
 	ToStatus   Status    `json:"to_status"`
 	ChangedAt  time.Time `json:"changed_at"`
 }
