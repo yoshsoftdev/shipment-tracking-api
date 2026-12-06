@@ -111,3 +111,13 @@ Setiap keputusan saya periksa, dan saya jalankan sendiri hasilnya: test, `curl` 
 Output AI yang salah dan saya koreksi:
 - **Test konkurensi versi pertama** memakai driver yang sudah memegang 4 shipment, lalu mengirim 10 assign bersamaan dan mengharapkan tepat 1 berhasil. Test itu **tetap lolos walaupun `FOR UPDATE` di baris driver dihapus**, artinya test-nya tidak membuktikan apa pun. Saya mencoba memperbanyak request dan memanaskan pool koneksi, tetapi skenario "mulai dari 4" tetap tidak memunculkan race dengan andal, dan saya belum bisa menjelaskan penyebabnya dengan pasti. Test akhirnya saya ubah: driver mulai dari 0, 10 assign bersamaan, harus tepat 5 yang berhasil. Versi ini gagal tanpa lock dan lolos dengan lock.
 - **Template awal memakai Gin dan menyertakan Swagger/OpenAPI**, padahal soal mewajibkan Fiber dan meminta tidak menghabiskan waktu untuk Swagger. Saya menulis ulang handler dengan Fiber (`handler.go`, termasuk `ErrorHandler` terpusat) dan tidak menyertakan Swagger.
+
+## 9. Koreksi untuk video walkthrough
+
+Setelah menonton ulang video, ada tiga penjelasan saya yang kurang tepat. Kodenya tidak berubah; yang keliru hanya cara saya menjelaskannya.
+
+| Menit | Yang saya ucapkan | Yang benar |
+|---|---|---|
+| ±06:10 | Kalau Idempotency-Key sudah ada, request ditolak. | Key sama **dan body sama** mengembalikan shipment yang sudah ada (201 + header `Idempotent-Replayed: true`). Yang ditolak (422 `idempotency_key_reused`) hanya key sama dengan body **berbeda**. |
+| ±07:00 | Request bersamaan dengan key yang sama ditahan oleh `FOR UPDATE` yang dijelaskan sebelumnya. | Idempotency tidak memakai `FOR UPDATE`. Yang menahan request kedua adalah **primary key unik** pada `idempotency_keys.key` bersama `INSERT ... ON CONFLICT (key) DO NOTHING`: Postgres menahan insert kedua dengan key yang sama sampai transaksi pertama selesai. `FOR UPDATE` hanya dipakai di assign (baris driver dan shipment) dan ubah status (baris shipment). |
+| ±10:34 | Dengan `warmPool`, semua request memakai satu koneksi yang sama. | Setiap request memakai **koneksinya sendiri** (10 koneksi). `warmPool` hanya membuka ke-10 koneksi itu **lebih dulu**, supaya tidak ada request yang tertunda karena membuka koneksi baru dan transaksinya benar-benar bertabrakan. Kalau semua request memakai satu koneksi, transaksinya justru berjalan satu per satu dan race tidak mungkin terjadi. |
